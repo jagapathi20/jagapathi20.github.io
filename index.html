@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Jagapathi — Backend & ML Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0a0a0c;
+    --bg2: #111116;
+    --bg3: #181820;
+    --border: #2a2a38;
+    --text: #e8e8f0;
+    --muted: #6b6b88;
+    --accent: #00e5b0;
+    --accent2: #7b61ff;
+    --accent3: #ff6b6b;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0.4;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 4rem;
+    background: rgba(10,10,12,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+  }
+
+  .nav-logo span { color: var(--muted); }
+
+  nav ul {
+    list-style: none;
+    display: flex;
+    gap: 2.5rem;
+  }
+
+  nav ul a {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  nav ul a:hover { color: var(--accent); }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 0 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 60px 60px;
+    opacity: 0.3;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 40%, transparent 100%);
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,229,176,0.07) 0%, transparent 70%);
+    top: 10%; left: -100px;
+    pointer-events: none;
+  }
+
+  .hero-glow2 {
+    position: absolute;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(123,97,255,0.08) 0%, transparent 70%);
+    bottom: 10%; right: 5%;
+    pointer-events: none;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+  }
+
+  .hero-tag {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    opacity: 0;
+    animation: fadeUp 0.6s ease 0.2s forwards;
+  }
+
+  .hero-tag::before {
+    content: '';
+    width: 40px; height: 1px;
+    background: var(--accent);
+  }
+
+  h1 {
+    font-family: var(--mono);
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.7s ease 0.4s forwards;
+  }
+
+  h1 .name-accent { color: var(--accent); }
+  h1 .name-dim { color: var(--muted); }
+
+  .hero-desc {
+    font-size: 1.1rem;
+    color: var(--muted);
+    max-width: 560px;
+    line-height: 1.8;
+    margin-bottom: 3rem;
+    opacity: 0;
+    animation: fadeUp 0.7s ease 0.6s forwards;
+  }
+
+  .hero-desc strong { color: var(--text); font-weight: 500; }
+
+  .hero-cta {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.7s ease 0.8s forwards;
+  }
+
+  .btn {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.75rem 1.75rem;
+    border-radius: 3px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.25s;
+    display: inline-block;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #0a0a0c;
+    font-weight: 600;
+  }
+
+  .btn-primary:hover {
+    background: #00ffca;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0,229,176,0.25);
+  }
+
+  .btn-ghost {
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 3rem;
+    margin-top: 5rem;
+    padding-top: 3rem;
+    border-top: 1px solid var(--border);
+    opacity: 0;
+    animation: fadeUp 0.7s ease 1s forwards;
+  }
+
+  .stat-val {
+    font-family: var(--mono);
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: var(--text);
+    display: block;
+  }
+
+  .stat-val .highlight { color: var(--accent); }
+
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    font-family: var(--mono);
+    margin-top: 0.2rem;
+    display: block;
+  }
+
+  /* ── SECTION COMMON ── */
+  section {
+    padding: 6rem 4rem;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 3.5rem;
+  }
+
+  .section-num {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+  }
+
+  .section-title {
+    font-family: var(--mono);
+    font-size: 1.4rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+    max-width: 200px;
+    margin-left: auto;
+  }
+
+  /* ── PROJECTS ── */
+  #projects { background: var(--bg); }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.5px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+
+  .project-card {
+    background: var(--bg);
+    padding: 2rem;
+    position: relative;
+    transition: background 0.2s;
+    overflow: hidden;
+  }
+
+  .project-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s ease;
+  }
+
+  .project-card:hover { background: var(--bg2); }
+  .project-card:hover::before { transform: scaleX(1); }
+
+  .project-card.featured {
+    grid-column: span 2;
+  }
+
+  .project-tag {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--accent);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+
+  .project-title {
+    font-family: var(--mono);
+    font-size: 1rem;
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+    color: var(--text);
+  }
+
+  .project-title a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .project-title a:hover { color: var(--accent); }
+
+  .project-desc {
+    font-size: 0.875rem;
+    color: var(--muted);
+    line-height: 1.75;
+    margin-bottom: 1.5rem;
+  }
+
+  .project-highlights {
+    list-style: none;
+    margin-bottom: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .project-highlights li {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+    padding-left: 1rem;
+    position: relative;
+    line-height: 1.6;
+  }
+
+  .project-highlights li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: 0.6rem;
+  }
+
+  .project-highlights li strong { color: var(--text); }
+
+  .tech-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .tech-tag {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 0.2rem 0.6rem;
+    border-radius: 2px;
+    letter-spacing: 0.05em;
+    transition: all 0.2s;
+  }
+
+  .project-card:hover .tech-tag {
+    border-color: rgba(0,229,176,0.3);
+    color: rgba(0,229,176,0.7);
+  }
+
+  /* ── SKILLS ── */
+  #skills { background: var(--bg2); }
+
+  .skills-layout {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+
+  .skill-group {
+    background: var(--bg2);
+    padding: 2rem;
+    transition: background 0.2s;
+  }
+
+  .skill-group:hover { background: var(--bg3); }
+
+  .skill-group-title {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .skill-group-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .skill-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .skill-item {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--text);
+    background: var(--bg);
+    padding: 0.3rem 0.7rem;
+    border-radius: 2px;
+    border: 1px solid var(--border);
+    letter-spacing: 0.04em;
+    transition: all 0.2s;
+  }
+
+  .skill-item:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  /* ── COMPETITIVE ── */
+  #competitive {
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cp-banner {
+    border: 1px solid var(--border);
+    padding: 3rem;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  .cp-banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,229,176,0.04) 0%, transparent 60%);
+  }
+
+  .cp-rank {
+    font-family: var(--mono);
+    font-size: clamp(3rem, 6vw, 5rem);
+    font-weight: 600;
+    color: var(--accent);
+    line-height: 1;
+    position: relative;
+  }
+
+  .cp-rank small {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 0.5rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .cp-details { position: relative; flex: 1; max-width: 500px; }
+
+  .cp-details h3 {
+    font-family: var(--mono);
+    font-size: 1.2rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+  }
+
+  .cp-details p {
+    font-size: 0.875rem;
+    color: var(--muted);
+    line-height: 1.75;
+  }
+
+  .cp-badge {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: #ffd700;
+    border: 1px solid #ffd70040;
+    background: #ffd70010;
+    padding: 0.3rem 0.8rem;
+    border-radius: 2px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    display: inline-block;
+    margin-bottom: 0.75rem;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 3rem 4rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg);
+  }
+
+  .footer-logo {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 2rem;
+  }
+
+  .footer-links a {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--accent); }
+
+  .footer-copy {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--border);
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  .cursor-blink {
+    animation: blink 1s step-end infinite;
+    color: var(--accent);
+  }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.65s ease, transform 0.65s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    nav ul { gap: 1.5rem; }
+    #hero, section, footer { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .project-card.featured { grid-column: span 1; }
+    .hero-stats { gap: 1.5rem; flex-wrap: wrap; }
+    .cp-banner { flex-direction: column; text-align: center; }
+    footer { flex-direction: column; gap: 1.5rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">jp<span>://</span>portfolio</div>
+  <ul>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#competitive">CP</a></li>
+    <li><a href="https://github.com/jagapathi20" target="_blank">GitHub ↗</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="hero-content">
+    <div class="hero-tag">Available for opportunities</div>
+    <h1>
+      <span class="name-dim">~/</span><span class="name-accent">Jagapathi</span><br>
+      Backend &amp; ML<br>Engineer<span class="cursor-blink">_</span>
+    </h1>
+    <p class="hero-desc">
+      Building <strong>scalable backend systems</strong> and <strong>ML-powered applications</strong> with a focus on performance, distributed architecture, and production-ready deployments. Final-year student in <strong>Mathematics &amp; Computing</strong>.
+    </p>
+    <div class="hero-cta">
+      <a href="#projects" class="btn btn-primary">View Projects</a>
+      <a href="https://github.com/jagapathi20" target="_blank" class="btn btn-ghost">GitHub Profile ↗</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <span class="stat-val"><span class="highlight">7+</span></span>
+        <span class="stat-label">Production Projects</span>
+      </div>
+      <div>
+        <span class="stat-val"><span class="highlight">Top 5%</span></span>
+        <span class="stat-label">LeetCode Global</span>
+      </div>
+      <div>
+        <span class="stat-val"><span class="highlight">GSoC</span></span>
+        <span class="stat-label">'26 Contributor</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-header">
+    <span class="section-num">01.</span>
+    <h2 class="section-title">Featured Projects</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="projects-grid">
+
+    <!-- Featured: YouTube Clone -->
+    <div class="project-card featured reveal">
+      <div class="project-tag">Backend Infrastructure</div>
+      <h3 class="project-title">
+        <a href="https://github.com/jagapathi20/Youtube-Clone" target="_blank">Scalable Video Streaming Platform ↗</a>
+      </h3>
+      <p class="project-desc">Production-grade backend inspired by YouTube, engineered for scalability, caching, and distributed processing patterns.</p>
+      <ul class="project-highlights">
+        <li><strong>40+ REST endpoints</strong> with Nginx load balancing (least_conn) across multiple Node.js instances</li>
+        <li><strong>Redis cache-aside strategy</strong> + buffered view-count pipeline via cron — reduced DB write load significantly</li>
+        <li><strong>MongoDB aggregation pipelines</strong> — persistent counter pattern reducing subscriber lookup from O(N) → O(1)</li>
+        <li>JWT auth with token rotation • Multer + Cloudinary for scalable media uploads • Dockerized deployment</li>
+      </ul>
+      <div class="tech-tags">
+        <span class="tech-tag">Node.js</span>
+        <span class="tech-tag">Express.js</span>
+        <span class="tech-tag">MongoDB</span>
+        <span class="tech-tag">Redis</span>
+        <span class="tech-tag">Nginx</span>
+        <span class="tech-tag">Docker</span>
+        <span class="tech-tag">Cloudinary</span>
+      </div>
+    </div>
+
+    <!-- Featured: Food Marketplace -->
+    <div class="project-card featured reveal">
+      <div class="project-tag">Full-Stack Backend • Cloud Deployment</div>
+      <h3 class="project-title">
+        <a href="https://github.com/jagapathi20/Online-Market-Place" target="_blank">Multi-Vendor Food Marketplace ↗</a>
+      </h3>
+      <p class="project-desc">Scalable backend supporting multi-vendor ordering, geospatial restaurant discovery, and a production GCP deployment.</p>
+      <ul class="project-highlights">
+        <li>Multi-tenant platform — vendor onboarding, menu mgmt, cart ops, distributed order processing</li>
+        <li><strong>GeoDjango + PostGIS</strong> for radius-based restaurant discovery</li>
+        <li>Docker + Nginx + Gunicorn on <strong>GCP VM</strong> with <strong>GitHub Actions CI/CD</strong></li>
+        <li>End-to-end order lifecycle with <strong>Razorpay payment processing</strong></li>
+      </ul>
+      <div class="tech-tags">
+        <span class="tech-tag">Django</span>
+        <span class="tech-tag">PostgreSQL/PostGIS</span>
+        <span class="tech-tag">Docker</span>
+        <span class="tech-tag">Nginx</span>
+        <span class="tech-tag">GCP</span>
+        <span class="tech-tag">GitHub Actions</span>
+      </div>
+    </div>
+
+    <!-- FastAPI -->
+    <div class="project-card reveal">
+      <div class="project-tag">REST API</div>
+      <h3 class="project-title">
+        <a href="https://github.com/jagapathi20/FastAPI-social-media-api" target="_blank">FastAPI Social Media API ↗</a>
+      </h3>
+      <p class="project-desc">Production-ready social platform backend with modular architecture and exhaustive test coverage.</p>
+      <ul class="project-highlights">
+        <li>JWT auth • Alembic migrations</li>
+        <li><strong>&gt;95% endpoint test coverage</strong> with Pytest</li>
+      </ul>
+      <div class="tech-tags">
+        <span class="tech-tag">FastAPI</span>
+        <span class="tech-tag">PostgreSQL</span>
+        <span class="tech-tag">SQLAlchemy</span>
+        <span class="tech-tag">Pytest</span>
+        <span class="tech-tag">Docker</span>
+      </div>
+    </div>
+
+    <!-- ConditionalUNet App -->
+    <div class="project-card reveal">
+      <div class="project-tag">ML • End-to-End Deployment</div>
+      <h3 class="project-title">
+        <a href="https://github.com/jagapathi20/ConditionalUNet_web_app" target="_blank">ConditionalUNet Web App ↗</a>
+      </h3>
+      <p class="project-desc">End-to-end ML system: training → inference API → frontend deployment for automatic polygon coloring.</p>
+      <ul class="project-highlights">
+        <li>Custom <strong>PyTorch UNet</strong> with learned color embeddings</li>
+        <li>FastAPI inference API on <strong>AWS EC2</strong> • Netlify frontend</li>
+      </ul>
+      <div class="tech-tags">
+        <span class="tech-tag">PyTorch</span>
+        <span class="tech-tag">FastAPI</span>
+        <span class="tech-tag">AWS EC2</span>
+        <span class="tech-tag">Docker</span>
+      </div>
+    </div>
+
+    <!-- RAG -->
+    <div class="project-card reveal">
+      <div class="project-tag">LLM • RAG Pipelines</div>
+      <h3 class="project-title">
+        <a href="https://github.com/jagapathi20/Advanced-RAG-Techniques-Implementation" target="_blank">Advanced RAG Techniques ↗</a>
+      </h3>
+      <p class="project-desc">Implementation of advanced RAG pipelines with query routing, relevance grading, and web fallback strategies.</p>
+      <ul class="project-highlights">
+        <li>Multi-query RAG • RAG Fusion • HyDE • RAPTOR • CRAG</li>
+        <li>Query routing + relevance grading with web fallback</li>
+      </ul>
+      <div class="tech-tags">
+        <span class="tech-tag">LangChain</span>
+        <span class="tech-tag">OpenAI</span>
+        <span class="tech-tag">Vector DBs</span>
+      </div>
+    </div>
+
+    <!-- Micrograd -->
+    <div class="project-card reveal">
+      <div class="project-tag">ML Fundamentals</div>
+      <h3 class="project-title">
+        <a href="https://github.com/jagapathi20/micro_grad" target="_blank">Micrograd Implementation ↗</a>
+      </h3>
+      <p class="project-desc">Neural networks from scratch — automatic differentiation engine and MLP achieving 95% accuracy on Breast Cancer dataset.</p>
+      <ul class="project-highlights">
+        <li>Built <strong>autograd engine</strong> from scratch</li>
+        <li>MLP with <strong>95% accuracy</strong> on Breast Cancer</li>
+      </ul>
+      <div class="tech-tags">
+        <span class="tech-tag">Python</span>
+        <span class="tech-tag">NumPy</span>
+        <span class="tech-tag">Autograd</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-header reveal">
+    <span class="section-num">02.</span>
+    <h2 class="section-title">Technical Skills</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="skills-layout">
+    <div class="skill-group reveal">
+      <div class="skill-group-title">Backend</div>
+      <div class="skill-items">
+        <span class="skill-item">Django</span>
+        <span class="skill-item">FastAPI</span>
+        <span class="skill-item">Node.js</span>
+        <span class="skill-item">Express.js</span>
+        <span class="skill-item">REST APIs</span>
+      </div>
+    </div>
+    <div class="skill-group reveal">
+      <div class="skill-group-title">Databases</div>
+      <div class="skill-items">
+        <span class="skill-item">PostgreSQL</span>
+        <span class="skill-item">PostGIS</span>
+        <span class="skill-item">MongoDB</span>
+        <span class="skill-item">Redis</span>
+        <span class="skill-item">MySQL</span>
+        <span class="skill-item">SQLite</span>
+      </div>
+    </div>
+    <div class="skill-group reveal">
+      <div class="skill-group-title">Machine Learning</div>
+      <div class="skill-items">
+        <span class="skill-item">PyTorch</span>
+        <span class="skill-item">TensorFlow</span>
+        <span class="skill-item">OpenCV</span>
+        <span class="skill-item">scikit-learn</span>
+        <span class="skill-item">LangChain</span>
+        <span class="skill-item">LangGraph</span>
+      </div>
+    </div>
+    <div class="skill-group reveal">
+      <div class="skill-group-title">Languages</div>
+      <div class="skill-items">
+        <span class="skill-item">Python</span>
+        <span class="skill-item">JavaScript</span>
+        <span class="skill-item">C/C++</span>
+        <span class="skill-item">SQL</span>
+      </div>
+    </div>
+    <div class="skill-group reveal">
+      <div class="skill-group-title">Cloud & DevOps</div>
+      <div class="skill-items">
+        <span class="skill-item">Docker</span>
+        <span class="skill-item">GitHub Actions</span>
+        <span class="skill-item">AWS EC2</span>
+        <span class="skill-item">GCP</span>
+        <span class="skill-item">Nginx</span>
+        <span class="skill-item">Gunicorn</span>
+      </div>
+    </div>
+    <div class="skill-group reveal">
+      <div class="skill-group-title">Open Source</div>
+      <div class="skill-items">
+        <span class="skill-item">IntelOwl</span>
+        <span class="skill-item">GSoC '26</span>
+        <span class="skill-item">MISP Connector</span>
+        <span class="skill-item">OpenCTI</span>
+        <span class="skill-item">Yeti</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPETITIVE PROGRAMMING -->
+<section id="competitive">
+  <div class="section-header reveal">
+    <span class="section-num">03.</span>
+    <h2 class="section-title">Competitive Programming</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="cp-banner reveal">
+    <div class="cp-rank">
+      ♞ Knight
+      <small>LeetCode</small>
+    </div>
+    <div class="cp-details">
+      <span class="cp-badge">Top 4.99% Globally</span>
+      <h3>Algorithmic Problem Solver</h3>
+      <p>Achieved LeetCode Knight rank, placing in the top 4.99% of competitive programmers globally. Strong foundation in data structures, algorithms, dynamic programming, and graph theory — skills that directly inform clean, performant backend system design.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">jagapathi // 2025</div>
+  <div class="footer-links">
+    <a href="https://github.com/jagapathi20" target="_blank">GitHub</a>
+    <a href="mailto:jagapathi@example.com">Email</a>
+    <a href="https://linkedin.com" target="_blank">LinkedIn</a>
+  </div>
+  <div class="footer-copy">Built with HTML • CSS • JS</div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Stagger project cards
+  document.querySelectorAll('.project-card.reveal').forEach((card, i) => {
+    card.style.transitionDelay = `${i * 0.07}s`;
+  });
+</script>
+</body>
+</html>
